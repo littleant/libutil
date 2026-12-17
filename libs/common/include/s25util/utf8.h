@@ -20,5 +20,8 @@ std::string::const_iterator findInvalidUTF8(const std::string& text);
 
 /// Convert ANSI (aka Windows-1252) encoded strings to UTF-8
 std::string ansiToUTF8(const std::string& other);
+/// Convert a UTF-8 string to ANSI (aka Windows-1252).
+/// Characters not in Windows-1252 and invalid UTF-8 are replaced with '?'
+std::string utf8ToAnsi(const std::string& text);
 
 } // namespace s25util
