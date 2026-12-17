@@ -5,6 +5,7 @@
 #include "utf8.h"
 #include <boost/nowide/detail/convert.hpp>
 #include <boost/nowide/detail/utf.hpp>
+#include <algorithm>
 #include <array>
 #include <cstdint>
 
@@ -65,6 +66,22 @@ std::string ansiToUTF8(const std::string& other)
         const auto uc = static_cast<uint8_t>(c); // Make unsigned
         const utf::code_point cp = (uc < 0x80) ? uc : highAnsiToUnicode[uc - 0x80];
         utf::utf_traits<char>::encode(cp, std::back_inserter(result));
+    }
+    return result;
+}
+
+std::string utf8ToAnsi(const std::string& other)
+{
+    std::string result;
+    for(const char32_t c : utf8to32(other))
+    {
+        if(c < 0x80)
+        {
+            result += static_cast<char>(c);
+            continue;
+        }
+        const auto it = std::find(highAnsiToUnicode.begin(), highAnsiToUnicode.end(), c);
+        result += (it == highAnsiToUnicode.end()) ? '?' : static_cast<char>(0x80 + (it - highAnsiToUnicode.begin()));
     }
     return result;
 }
